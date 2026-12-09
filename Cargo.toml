@@ -7,3 +7,4 @@ repository = "https://github.com/xmip-io/xmip-core-retain"
 description = "Retention policy contracts for Xmip data."
 
 [lints]
+workspace = true
