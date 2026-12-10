@@ -8,7 +8,7 @@ use std::time::Duration;
 /// becomes of the archive is the archive owner's decision, not Xmip's. Xmip gets
 /// data, transforms it, waits for business decisions, and sends it — deleting it
 /// is no part of that.
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum RetentionAction {
     Keep,
     Archive,
@@ -37,7 +37,7 @@ mod tests {
             self.0
                 .iter()
                 .find(|rule| rule.data_type == data_type && age >= rule.age)
-                .map_or(RetentionAction::Keep, |rule| rule.action.clone())
+                .map_or(RetentionAction::Keep, |rule| rule.action)
         }
     }
 
@@ -45,7 +45,7 @@ mod tests {
     fn young_data_is_kept_and_aged_data_is_archived() {
         let policy = Rules(vec![RetentionRule {
             data_type: "json".to_string(),
-            age: Duration::from_secs(90 * 86_400),
+            age: Duration::from_hours(90 * 24),
             action: RetentionAction::Archive,
         }]);
         assert_eq!(
@@ -53,7 +53,7 @@ mod tests {
             RetentionAction::Keep
         );
         assert_eq!(
-            policy.action_for("json", Duration::from_secs(91 * 86_400)),
+            policy.action_for("json", Duration::from_hours(91 * 24)),
             RetentionAction::Archive
         );
         assert_eq!(
